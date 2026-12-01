@@ -10,14 +10,14 @@ PODS:
   - hermes-engine (0.81.5):
     - hermes-engine/Pre-built (= 0.81.5)
   - hermes-engine/Pre-built (0.81.5)
-  - idenfy-react-native (2.8.1):
+  - idenfy-react-native (2.8.2):
     - boost
     - DoubleConversion
     - fast_float
     - fmt
     - glog
     - hermes-engine
-    - iDenfySDK-Static/iDenfyLiveness-Static (= 9.2.9)
+    - iDenfySDK/iDenfyLiveness (= 9.3.1)
     - RCT-Folly
     - RCT-Folly/Fabric
     - RCTRequired
@@ -39,7 +39,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - iDenfySDK-Static/iDenfyLiveness-Static (9.2.9):
+  - iDenfySDK/iDenfyLiveness (9.3.1):
     - lottie-ios
   - lottie-ios (4.6.1)
   - RCT-Folly (2024.11.18.00):
@@ -2457,7 +2457,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
-    - iDenfySDK-Static
+    - iDenfySDK
     - lottie-ios
     - SocketRocket
 
@@ -2621,8 +2621,8 @@ SPEC CHECKSUMS:
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 9f4dfe93326146a1c99eb535b1cb0b857a3cd172
-  idenfy-react-native: 95a5b4ab2ecb131132326551b7e46860cf449775
-  iDenfySDK-Static: 5fee3828683cbc910a138a06b42e91a49e93940e
+  idenfy-react-native: 815e86b1e962816a8e3f494e58ea9d0fc79f0dc6
+  iDenfySDK: da04a5b2f2d202db67dd7f2aaecfa830b03e178b
   lottie-ios: 6467ca7035120c5b0e0acee58bb679cf15875686
   RCT-Folly: 59ec0ac1f2f39672a0c6e6cecdd39383b764646f
   RCTDeprecation: 5eb1d2eeff5fb91151e8a8eef45b6c7658b6c897
@@ -2691,6 +2691,6 @@ SPEC CHECKSUMS:
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 1e91d83a5286cfd3b725eade59274c92270540d4
 
-PODFILE CHECKSUM: 3a8ba7936393b9af620d8eddd9c210743809e2fe
+PODFILE CHECKSUM: 7718aaa6b464ee3954922544535fc54b95dfdb13
 
 COCOAPODS: 1.16.2

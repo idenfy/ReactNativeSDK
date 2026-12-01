@@ -76,3 +76,4 @@ lib/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+SKILL.md

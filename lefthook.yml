@@ -8,7 +8,7 @@ pre-commit:
     types:
       files: git diff --name-only @{push}
       glob: "*.{js,ts, jsx, tsx}"
-      run: npx tsc --noEmit
+      run: npx tsc --noEmit && npx tsc --noEmit -p plugin/tsconfig.json
 commit-msg:
   parallel: true
   commands:

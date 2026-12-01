@@ -1,5 +1,5 @@
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
-import React, { Component } from 'react';
+import { Component } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { Buffer } from 'buffer';
 import { apiKey, apiSecret, BASE_URL, clientId, selectedFlow } from './Consts';
@@ -22,7 +22,7 @@ import FaceAuthScreen from './FaceAuthScreen';
 import BankCardVerificationScreen from './BankCardVerificationScreen';
 import { createSampleColorScheme } from './ColorScheme';
 
-global.Buffer = Buffer; // very important
+(globalThis as { Buffer?: typeof Buffer }).Buffer = Buffer; // very important
 export default class App extends Component {
   state = {
     currentScreen: 'main' as
@@ -98,6 +98,8 @@ export default class App extends Component {
       )
       .withMismatchTagsAlert(true)
       .withCountryAndDocumentSelectionJoined(true)
+      // Add custom logo
+      // .withLogo(new IdenfyLogo('your_logo', { width: 100, height: 30 }))
       .withBottomSheetDialogs(true);
 
     if (selectedFlow === SdkFlow.WithImplementedColors) {

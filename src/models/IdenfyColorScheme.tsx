@@ -21,7 +21,6 @@ export class IdenfyColorScheme {
   idenfyRedColorV2?: number;
   idenfyErrorRedColorV2?: number;
   idenfyErrorLightRedColorV2?: number;
-  idenfyGreenColorV2?: number;
   idenfyGrayColorV2?: number;
   idenfyTransparentCameraOverlay?: number;
   idenfyHelpSheetOverlay?: number;
@@ -45,7 +44,6 @@ export class IdenfyColorScheme {
   idenfyCameraPreviewSessionAppBarBackButtonTintColor?: number;
   idenfyCameraPreviewSessionAppBarCameraFlashButtonTintColor?: number;
   idenfyCameraPreviewSessionAppBarBackButtonTextColor?: number;
-  idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor?: number;
   idenfyFaceAuthenticationCameraPreviewSessionAppBarCameraLanguageSelectionTintColor?: number;
   idenfyNoBackButtonAppBarBackgroundColor?: number;
   idenfyPhotoResultAppBarBackgroundColor?: number;
@@ -83,7 +81,8 @@ export class IdenfyColorScheme {
   idenfyFaceCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor?: number;
   idenfyFaceCameraPreviewSessionFaceOvalColor?: number;
   idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor?: number;
-  idenfyFaceCameraPreviewSessionFaceOvalLoadingColor?: number;
+  idenfyFaceCameraPreviewSessionFaceOvalWarningColor?: number;
+  idenfyFaceCameraPreviewSessionScanBandColor?: number;
   idenfyFaceCameraPreviewSessionFaceDetectedColor?: number;
   idenfyFaceCameraPreviewTitleTextColor?: number;
   idenfyFaceCameraPreviewDescriptionTextColor?: number;
@@ -252,9 +251,9 @@ export class IdenfyColorScheme {
   idenfyCameraStaticOnBoardingViewDescriptionColor?: number;
   idenfyCameraStaticOnBoardingViewProgressBarBackgroundColor?: number;
   idenfyCameraStaticOnBoardingViewProgressBarForegroundColor?: number;
-  idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor?: number;
   idenfyCameraStaticOnBoardingViewVideoDescriptionsCircleImageTintColor?: number;
   idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor?: number;
+  idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor?: number;
   idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor?: number;
   idenfyCameraStaticOnBoardingViewDisabledButtonBackgroundColor?: number;
   idenfyCameraStaticOnBoardingViewDisabledButtonTitleColor?: number;
@@ -281,9 +280,6 @@ export class IdenfyColorScheme {
   idenfyDocumentPhotoResultViewNextButtonTextColor?: number;
   idenfyDocumentPhotoResultViewPhotoLoadingSpinnerColor?: number;
   idenfyDocumentPhotoResultViewPhotoBorderColor?: number;
-  idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor?: number;
-  idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor?: number;
-  idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor?: number;
   idenfyDocumentPhotoResultViewBlurGlareWarningCardImageColor?: number;
   idenfyDocumentPhotoResultViewBlurGlareWarningCardTitleColor?: number;
   idenfyDocumentPhotoResultViewBlurGlareWarningCardBackgroundColor?: number;
@@ -398,8 +394,12 @@ export class IdenfyColorScheme {
   idenfyDocumentCameraPreviewSessionTakePhotoButtonUnFocusedBackgroundColor?: number;
   idenfyDocumentCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor?: number;
   idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor?: number;
+  idenfyDocumentCameraPreviewSessionScanBandColor?: number;
+  idenfyDocumentCameraPreviewSessionRectangleDetectedColor?: number;
+  idenfyDocumentCameraPreviewSessionRectangleWarningColor?: number;
   idenfyDocumentCameraPreviewTitleTextColor?: number;
   idenfyDocumentCameraPreviewDescriptionTextColor?: number;
+  idenfyDocumentCameraPreviewSessionFeedbackTextColor?: number;
   idenfyPrivacyPolicyViewBackgroundColor?: number;
   idenfyPrivacyPolicyCommonInformationTitleTextColor?: number;
   idenfyPrivacyPolicyCommonInformationDescriptionTextColor?: number;
@@ -545,8 +545,6 @@ export class IdenfyColorScheme {
       map.idenfyErrorRedColorV2 = this.idenfyErrorRedColorV2!;
     if (this.idenfyErrorLightRedColorV2 != null)
       map.idenfyErrorLightRedColorV2 = this.idenfyErrorLightRedColorV2!;
-    if (this.idenfyGreenColorV2 != null)
-      map.idenfyGreenColorV2 = this.idenfyGreenColorV2!;
     if (this.idenfyGrayColorV2 != null)
       map.idenfyGrayColorV2 = this.idenfyGrayColorV2!;
     if (this.idenfyTransparentCameraOverlay != null)
@@ -596,11 +594,6 @@ export class IdenfyColorScheme {
     if (this.idenfyCameraPreviewSessionAppBarBackButtonTextColor != null)
       map.idenfyCameraPreviewSessionAppBarBackButtonTextColor =
         this.idenfyCameraPreviewSessionAppBarBackButtonTextColor!;
-    if (
-      this.idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor != null
-    )
-      map.idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor =
-        this.idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor!;
     if (
       this
         .idenfyFaceAuthenticationCameraPreviewSessionAppBarCameraLanguageSelectionTintColor !=
@@ -770,9 +763,12 @@ export class IdenfyColorScheme {
     if (this.idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor != null)
       map.idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor =
         this.idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor!;
-    if (this.idenfyFaceCameraPreviewSessionFaceOvalLoadingColor != null)
-      map.idenfyFaceCameraPreviewSessionFaceOvalLoadingColor =
-        this.idenfyFaceCameraPreviewSessionFaceOvalLoadingColor!;
+    if (this.idenfyFaceCameraPreviewSessionFaceOvalWarningColor != null)
+      map.idenfyFaceCameraPreviewSessionFaceOvalWarningColor =
+        this.idenfyFaceCameraPreviewSessionFaceOvalWarningColor!;
+    if (this.idenfyFaceCameraPreviewSessionScanBandColor != null)
+      map.idenfyFaceCameraPreviewSessionScanBandColor =
+        this.idenfyFaceCameraPreviewSessionScanBandColor!;
     if (this.idenfyFaceCameraPreviewSessionFaceDetectedColor != null)
       map.idenfyFaceCameraPreviewSessionFaceDetectedColor =
         this.idenfyFaceCameraPreviewSessionFaceDetectedColor!;
@@ -1503,11 +1499,6 @@ export class IdenfyColorScheme {
       map.idenfyCameraStaticOnBoardingViewProgressBarForegroundColor =
         this.idenfyCameraStaticOnBoardingViewProgressBarForegroundColor!;
     if (
-      this.idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor != null
-    )
-      map.idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor =
-        this.idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor!;
-    if (
       this
         .idenfyCameraStaticOnBoardingViewVideoDescriptionsCircleImageTintColor !=
       null
@@ -1517,6 +1508,12 @@ export class IdenfyColorScheme {
     if (this.idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor != null)
       map.idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor =
         this.idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor!;
+    if (
+      this.idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor !=
+      null
+    )
+      map.idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor =
+        this.idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor!;
     if (this.idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor != null)
       map.idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor =
         this.idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor!;
@@ -1618,22 +1615,6 @@ export class IdenfyColorScheme {
     if (this.idenfyDocumentPhotoResultViewPhotoBorderColor != null)
       map.idenfyDocumentPhotoResultViewPhotoBorderColor =
         this.idenfyDocumentPhotoResultViewPhotoBorderColor!;
-    if (
-      this.idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor != null
-    )
-      map.idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor =
-        this.idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor!;
-    if (
-      this.idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor != null
-    )
-      map.idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor =
-        this.idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor!;
-    if (
-      this.idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor !=
-      null
-    )
-      map.idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor =
-        this.idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor!;
     if (
       this.idenfyDocumentPhotoResultViewBlurGlareWarningCardImageColor != null
     )
@@ -2151,12 +2132,24 @@ export class IdenfyColorScheme {
     )
       map.idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor =
         this.idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor!;
+    if (this.idenfyDocumentCameraPreviewSessionScanBandColor != null)
+      map.idenfyDocumentCameraPreviewSessionScanBandColor =
+        this.idenfyDocumentCameraPreviewSessionScanBandColor!;
+    if (this.idenfyDocumentCameraPreviewSessionRectangleDetectedColor != null)
+      map.idenfyDocumentCameraPreviewSessionRectangleDetectedColor =
+        this.idenfyDocumentCameraPreviewSessionRectangleDetectedColor!;
+    if (this.idenfyDocumentCameraPreviewSessionRectangleWarningColor != null)
+      map.idenfyDocumentCameraPreviewSessionRectangleWarningColor =
+        this.idenfyDocumentCameraPreviewSessionRectangleWarningColor!;
     if (this.idenfyDocumentCameraPreviewTitleTextColor != null)
       map.idenfyDocumentCameraPreviewTitleTextColor =
         this.idenfyDocumentCameraPreviewTitleTextColor!;
     if (this.idenfyDocumentCameraPreviewDescriptionTextColor != null)
       map.idenfyDocumentCameraPreviewDescriptionTextColor =
         this.idenfyDocumentCameraPreviewDescriptionTextColor!;
+    if (this.idenfyDocumentCameraPreviewSessionFeedbackTextColor != null)
+      map.idenfyDocumentCameraPreviewSessionFeedbackTextColor =
+        this.idenfyDocumentCameraPreviewSessionFeedbackTextColor!;
     if (this.idenfyPrivacyPolicyViewBackgroundColor != null)
       map.idenfyPrivacyPolicyViewBackgroundColor =
         this.idenfyPrivacyPolicyViewBackgroundColor!;

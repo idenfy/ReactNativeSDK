@@ -6,7 +6,8 @@
   ],
   "exclude": [
     "**/node_modules",
-    "**/Pods"
+    "**/Pods",
+    "plugin"
   ],
   "compilerOptions": {
     "baseUrl": "./",

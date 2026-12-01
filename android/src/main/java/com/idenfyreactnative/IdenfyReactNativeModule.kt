@@ -50,7 +50,7 @@ class IdenfyReactNativeModule(reactContext: ReactApplicationContext) :
     try {
 
       val authToken = GetSdkDataFromConfig.getSdkTokenFromConfig(config)
-      val idenfySettingsV2 = GetSdkDataFromConfig.getIdenfySettingsFromConfig(config)
+      val idenfySettingsV2 = GetSdkDataFromConfig.getIdenfySettingsFromConfig(config, currentActivity)
       idenfySettingsV2.authToken = authToken
 
       IdenfyController.getInstance().initializeIdenfySDKV2WithManual(
@@ -89,7 +89,7 @@ class IdenfyReactNativeModule(reactContext: ReactApplicationContext) :
     try {
 
       val authToken = GetSdkDataFromConfig.getSdkTokenFromConfig(config)
-      val idenfySettingsV2 = GetSdkDataFromConfig.getIdenfySettingsFromConfig(config)
+      val idenfySettingsV2 = GetSdkDataFromConfig.getIdenfySettingsFromConfig(config, currentActivity)
       idenfySettingsV2.authToken = authToken
 
       IdenfyController.getInstance().initializeIdenfySDKV2WithManual(
@@ -138,6 +138,12 @@ class IdenfyReactNativeModule(reactContext: ReactApplicationContext) :
             idenfyBankCardVerificationUISettings.idenfyColorScheme = GetSdkDataFromConfig.decodeColorScheme(colorSchemeMap)
           }
         }
+        GetSdkDataFromConfig.decodeLogoSettings(
+          GetSdkDataFromConfig.getMapOrNull(bcvUISettings, "idenfyLogoSettings"),
+          currentActivity
+        )?.let {
+          idenfyBankCardVerificationUISettings.idenfyLogoSettings = it
+        }
       }
 
       val bankCardVerificationInitialization = BankCardVerificationInitialization(
@@ -183,7 +189,7 @@ class IdenfyReactNativeModule(reactContext: ReactApplicationContext) :
 
       val authToken = GetSdkDataFromConfig.getSdkTokenFromConfig(config)
       val immediateRedirect = GetSdkDataFromConfig.getImmediateRedirectFromConfig(config)
-      val faceAuthUISettings = GetSdkDataFromConfig.getFaceAuthSettingsFromConfig(config)
+      val faceAuthUISettings = GetSdkDataFromConfig.getFaceAuthSettingsFromConfig(config, currentActivity)
       val faceReauthenticationInitialization =
         FaceAuthenticationInitialization(authToken, immediateRedirect, faceAuthUISettings)
       IdenfyController.getInstance().initializeFaceAuthenticationSDKV2(

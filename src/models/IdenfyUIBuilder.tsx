@@ -5,6 +5,11 @@ import { IdenfyIdentificationResultsUISettingsV2 } from './IdenfyIdentificationR
 import { ImmediateRedirectEnum } from './ImmediateRedirectEnum';
 import { DocumentCameraFrameVisibility } from './DocumentCameraFrameVisibility';
 import { IdenfyColorScheme } from './IdenfyColorScheme';
+import {
+  IdenfyLogo,
+  IdenfyLogoPlacement,
+  type IdenfyLogos,
+} from './IdenfyLogo';
 import { IdenfyUISettings } from './IdenfyUISettings';
 
 export class IdenfyUIBuilder {
@@ -20,6 +25,7 @@ export class IdenfyUIBuilder {
   private countryAndDocumentSelectionJoined?: boolean;
   private useBottomSheetDialogs?: boolean;
   private idenfyColorScheme?: IdenfyColorScheme;
+  private idenfyLogos?: IdenfyLogos;
 
   withAdditionalSupportView(
     isAdditionalSupportEnabled: boolean
@@ -98,6 +104,18 @@ export class IdenfyUIBuilder {
     return this;
   }
 
+  /**
+   * An option to provide a custom logo. Colors from the color scheme are not applied to it.
+   * A specific placement overrides the logo set for IdenfyLogoPlacement.all
+   */
+  withLogo(
+    idenfyLogo: IdenfyLogo,
+    placement: IdenfyLogoPlacement = IdenfyLogoPlacement.all
+  ): IdenfyUIBuilder {
+    this.idenfyLogos = { ...this.idenfyLogos, [placement]: idenfyLogo };
+    return this;
+  }
+
   build(): IdenfyUISettings {
     return new IdenfyUISettings(
       this.isAdditionalSupportEnabled,
@@ -111,7 +129,8 @@ export class IdenfyUIBuilder {
       this.documentCameraFrameVisibility,
       this.countryAndDocumentSelectionJoined,
       this.useBottomSheetDialogs,
-      this.idenfyColorScheme
+      this.idenfyColorScheme,
+      this.idenfyLogos
     );
   }
 }

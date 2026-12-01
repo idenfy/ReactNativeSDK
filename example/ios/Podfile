@@ -14,7 +14,7 @@ if linkage != nil
 end
 
 target 'IdenfyReactNativeExample' do
-  use_frameworks! :linkage => :static
+  use_frameworks! :linkage => :dynamic
   config = use_native_modules!
   
   use_react_native!(

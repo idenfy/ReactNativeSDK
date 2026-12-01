@@ -1,14 +1,19 @@
 package com.idenfyreactnative.domain.utils
 
+import android.content.Context
+import android.util.Log
 import com.facebook.react.bridge.ReadableMap
 import com.idenfy.idenfySdk.api.ui.IdenfyFaceAuthUISettings
 import com.idenfy.idenfySdk.api.initialization.IdenfySettingsV2
 import com.idenfy.idenfySdk.api.models.DocumentCameraFrameVisibility
+import com.idenfy.idenfySdk.api.models.IdenfyLogoPlacementEnum
 import com.idenfy.idenfySdk.api.models.IdenfyOnBoardingViewTypeEnum
 import com.idenfy.idenfySdk.api.models.ImmediateRedirectEnum
 import com.idenfy.idenfySdk.api.ui.IdenfyIdentificationResultsUISettingsV2
 import com.idenfy.idenfySdk.api.ui.IdenfyUISettingsV2
 import com.idenfy.idenfySdk.api.ui.colors.IdenfyColorScheme
+import com.idenfy.idenfySdk.api.ui.logo.IdenfyLogo
+import com.idenfy.idenfySdk.api.ui.logo.IdenfyLogoSettings
 import com.idenfy.idenfySdk.idenfycore.models.documentTypeData.DocumentTypeEnum
 import com.idenfy.idenfySdk.CoreSdkInitialization.IdenfyLocaleEnum
 
@@ -18,7 +23,7 @@ internal object GetSdkDataFromConfig {
   }
 
 
-  fun getIdenfySettingsFromConfig(config: ReadableMap): IdenfySettingsV2 {
+  fun getIdenfySettingsFromConfig(config: ReadableMap, context: Context): IdenfySettingsV2 {
     val idenfySettings = IdenfySettingsV2()
 
     if (config.hasKey("idenfySettings") && !config.isNull("idenfySettings")) {
@@ -154,6 +159,9 @@ internal object GetSdkDataFromConfig {
             idenfyUISettingsV2.idenfyColorScheme = it
           }
         }
+        decodeLogoSettings(getMapOrNull(uiSettingsMap, "idenfyLogoSettings"), context)?.let {
+          idenfyUISettingsV2.idenfyLogoSettings = it
+        }
 
         idenfySettings.idenfyUISettingsV2 = idenfyUISettingsV2
       }
@@ -161,7 +169,7 @@ internal object GetSdkDataFromConfig {
     return idenfySettings
   }
 
-  fun getFaceAuthSettingsFromConfig(config: ReadableMap): IdenfyFaceAuthUISettings {
+  fun getFaceAuthSettingsFromConfig(config: ReadableMap, context: Context): IdenfyFaceAuthUISettings {
     val faceAuthUISettings = IdenfyFaceAuthUISettings()
     val map = config.getMap("idenfyFaceAuthUISettings")
 
@@ -177,7 +185,53 @@ internal object GetSdkDataFromConfig {
         faceAuthUISettings.idenfyColorScheme = it
       }
     }
+    decodeLogoSettings(getMapOrNull(map, "idenfyLogoSettings"), context)?.let {
+      faceAuthUISettings.idenfyLogoSettings = it
+    }
     return faceAuthUISettings
+  }
+
+  fun getMapOrNull(map: ReadableMap?, key: String): ReadableMap? {
+    return if (map != null && map.hasKey(key) && !map.isNull(key)) map.getMap(key) else null
+  }
+
+  /**
+   * Decodes custom logos by their placement. The logo image is resolved by name
+   * from the drawable (or mipmap) resources of the app.
+   */
+  fun decodeLogoSettings(map: ReadableMap?, context: Context): IdenfyLogoSettings? {
+    if (map == null) return null
+    val settings = IdenfyLogoSettings()
+    map.toHashMap().forEach { (placementKey, logoValue) ->
+      val placement = try {
+        IdenfyLogoPlacementEnum.valueOf(placementKey.uppercase())
+      } catch (e: IllegalArgumentException) {
+        return@forEach
+      }
+      val logoMap = logoValue as? Map<*, *> ?: return@forEach
+      val imageName = logoMap["imageName"] as? String ?: return@forEach
+      var drawableRes =
+        context.resources.getIdentifier(imageName, "drawable", context.packageName)
+      if (drawableRes == 0) {
+        drawableRes =
+          context.resources.getIdentifier(imageName, "mipmap", context.packageName)
+      }
+      if (drawableRes == 0) {
+        Log.w("IdenfyReactNative", "Custom logo drawable '$imageName' was not found, the logo is skipped")
+        return@forEach
+      }
+      settings.setLogo(
+        IdenfyLogo(
+          drawableRes,
+          (logoMap["tint"] as? Number)?.toLong()?.toInt(),
+          (logoMap["alpha"] as? Number)?.toFloat(),
+          (logoMap["width"] as? Number)?.let { Math.round(it.toDouble()).toInt() },
+          (logoMap["height"] as? Number)?.let { Math.round(it.toDouble()).toInt() }
+        ),
+        placement
+      )
+    }
+    return if (settings.isEmpty()) null else settings
   }
 
   fun getImmediateRedirectFromConfig(config: ReadableMap): Boolean {
@@ -214,7 +268,6 @@ internal object GetSdkDataFromConfig {
     if (map.hasKey("idenfyRedColorV2") && !map.isNull("idenfyRedColorV2")) scheme.idenfyRedColorV2 = map.getDouble("idenfyRedColorV2").toLong().toInt()
     if (map.hasKey("idenfyErrorRedColorV2") && !map.isNull("idenfyErrorRedColorV2")) scheme.idenfyErrorRedColorV2 = map.getDouble("idenfyErrorRedColorV2").toLong().toInt()
     if (map.hasKey("idenfyErrorLightRedColorV2") && !map.isNull("idenfyErrorLightRedColorV2")) scheme.idenfyErrorLightRedColorV2 = map.getDouble("idenfyErrorLightRedColorV2").toLong().toInt()
-    if (map.hasKey("idenfyGreenColorV2") && !map.isNull("idenfyGreenColorV2")) scheme.idenfyGreenColorV2 = map.getDouble("idenfyGreenColorV2").toLong().toInt()
     if (map.hasKey("idenfyGrayColorV2") && !map.isNull("idenfyGrayColorV2")) scheme.idenfyGrayColorV2 = map.getDouble("idenfyGrayColorV2").toLong().toInt()
     if (map.hasKey("idenfyTransparentCameraOverlay") && !map.isNull("idenfyTransparentCameraOverlay")) scheme.idenfyTransparentCameraOverlay = map.getDouble("idenfyTransparentCameraOverlay").toLong().toInt()
     if (map.hasKey("idenfyHelpSheetOverlay") && !map.isNull("idenfyHelpSheetOverlay")) scheme.idenfyHelpSheetOverlay = map.getDouble("idenfyHelpSheetOverlay").toLong().toInt()
@@ -238,7 +291,6 @@ internal object GetSdkDataFromConfig {
     if (map.hasKey("idenfyCameraPreviewSessionAppBarBackButtonTintColor") && !map.isNull("idenfyCameraPreviewSessionAppBarBackButtonTintColor")) scheme.idenfyCameraPreviewSessionAppBarBackButtonTintColor = map.getDouble("idenfyCameraPreviewSessionAppBarBackButtonTintColor").toLong().toInt()
     if (map.hasKey("idenfyCameraPreviewSessionAppBarCameraFlashButtonTintColor") && !map.isNull("idenfyCameraPreviewSessionAppBarCameraFlashButtonTintColor")) scheme.idenfyCameraPreviewSessionAppBarCameraFlashButtonTintColor = map.getDouble("idenfyCameraPreviewSessionAppBarCameraFlashButtonTintColor").toLong().toInt()
     if (map.hasKey("idenfyCameraPreviewSessionAppBarBackButtonTextColor") && !map.isNull("idenfyCameraPreviewSessionAppBarBackButtonTextColor")) scheme.idenfyCameraPreviewSessionAppBarBackButtonTextColor = map.getDouble("idenfyCameraPreviewSessionAppBarBackButtonTextColor").toLong().toInt()
-    if (map.hasKey("idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor") && !map.isNull("idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor")) scheme.idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor = map.getDouble("idenfyCameraPreviewSessionAppBarFaceNotDetectedAlertTintColor").toLong().toInt()
     if (map.hasKey("idenfyFaceAuthenticationCameraPreviewSessionAppBarCameraLanguageSelectionTintColor") && !map.isNull("idenfyFaceAuthenticationCameraPreviewSessionAppBarCameraLanguageSelectionTintColor")) scheme.idenfyFaceAuthenticationCameraPreviewSessionAppBarCameraLanguageSelectionTintColor = map.getDouble("idenfyFaceAuthenticationCameraPreviewSessionAppBarCameraLanguageSelectionTintColor").toLong().toInt()
     if (map.hasKey("idenfyNoBackButtonAppBarBackgroundColor") && !map.isNull("idenfyNoBackButtonAppBarBackgroundColor")) scheme.idenfyNoBackButtonAppBarBackgroundColor = map.getDouble("idenfyNoBackButtonAppBarBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyPhotoResultAppBarBackgroundColor") && !map.isNull("idenfyPhotoResultAppBarBackgroundColor")) scheme.idenfyPhotoResultAppBarBackgroundColor = map.getDouble("idenfyPhotoResultAppBarBackgroundColor").toLong().toInt()
@@ -274,7 +326,8 @@ internal object GetSdkDataFromConfig {
     if (map.hasKey("idenfyFaceCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor") && !map.isNull("idenfyFaceCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor")) scheme.idenfyFaceCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor = map.getDouble("idenfyFaceCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyFaceCameraPreviewSessionFaceOvalColor") && !map.isNull("idenfyFaceCameraPreviewSessionFaceOvalColor")) scheme.idenfyFaceCameraPreviewSessionFaceOvalColor = map.getDouble("idenfyFaceCameraPreviewSessionFaceOvalColor").toLong().toInt()
     if (map.hasKey("idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor") && !map.isNull("idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor")) scheme.idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor = map.getDouble("idenfyFaceCameraPreviewSessionFaceOvalNotDetectedColor").toLong().toInt()
-    if (map.hasKey("idenfyFaceCameraPreviewSessionFaceOvalLoadingColor") && !map.isNull("idenfyFaceCameraPreviewSessionFaceOvalLoadingColor")) scheme.idenfyFaceCameraPreviewSessionFaceOvalLoadingColor = map.getDouble("idenfyFaceCameraPreviewSessionFaceOvalLoadingColor").toLong().toInt()
+    if (map.hasKey("idenfyFaceCameraPreviewSessionFaceOvalWarningColor") && !map.isNull("idenfyFaceCameraPreviewSessionFaceOvalWarningColor")) scheme.idenfyFaceCameraPreviewSessionFaceOvalWarningColor = map.getDouble("idenfyFaceCameraPreviewSessionFaceOvalWarningColor").toLong().toInt()
+    if (map.hasKey("idenfyFaceCameraPreviewSessionScanBandColor") && !map.isNull("idenfyFaceCameraPreviewSessionScanBandColor")) scheme.idenfyFaceCameraPreviewSessionScanBandColor = map.getDouble("idenfyFaceCameraPreviewSessionScanBandColor").toLong().toInt()
     if (map.hasKey("idenfyFaceCameraPreviewSessionFaceDetectedColor") && !map.isNull("idenfyFaceCameraPreviewSessionFaceDetectedColor")) scheme.idenfyFaceCameraPreviewSessionFaceDetectedColor = map.getDouble("idenfyFaceCameraPreviewSessionFaceDetectedColor").toLong().toInt()
     if (map.hasKey("idenfyFaceCameraPreviewTitleTextColor") && !map.isNull("idenfyFaceCameraPreviewTitleTextColor")) scheme.idenfyFaceCameraPreviewTitleTextColor = map.getDouble("idenfyFaceCameraPreviewTitleTextColor").toLong().toInt()
     if (map.hasKey("idenfyFaceCameraPreviewDescriptionTextColor") && !map.isNull("idenfyFaceCameraPreviewDescriptionTextColor")) scheme.idenfyFaceCameraPreviewDescriptionTextColor = map.getDouble("idenfyFaceCameraPreviewDescriptionTextColor").toLong().toInt()
@@ -439,9 +492,9 @@ internal object GetSdkDataFromConfig {
     if (map.hasKey("idenfyCameraStaticOnBoardingViewDescriptionColor") && !map.isNull("idenfyCameraStaticOnBoardingViewDescriptionColor")) scheme.idenfyCameraStaticOnBoardingViewDescriptionColor = map.getDouble("idenfyCameraStaticOnBoardingViewDescriptionColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewProgressBarBackgroundColor") && !map.isNull("idenfyCameraStaticOnBoardingViewProgressBarBackgroundColor")) scheme.idenfyCameraStaticOnBoardingViewProgressBarBackgroundColor = map.getDouble("idenfyCameraStaticOnBoardingViewProgressBarBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewProgressBarForegroundColor") && !map.isNull("idenfyCameraStaticOnBoardingViewProgressBarForegroundColor")) scheme.idenfyCameraStaticOnBoardingViewProgressBarForegroundColor = map.getDouble("idenfyCameraStaticOnBoardingViewProgressBarForegroundColor").toLong().toInt()
-    if (map.hasKey("idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor") && !map.isNull("idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor")) scheme.idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor = map.getDouble("idenfyCameraStaticOnBoardingViewVideoDescriptionsTitleColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewVideoDescriptionsCircleImageTintColor") && !map.isNull("idenfyCameraStaticOnBoardingViewVideoDescriptionsCircleImageTintColor")) scheme.idenfyCameraStaticOnBoardingViewVideoDescriptionsCircleImageTintColor = map.getDouble("idenfyCameraStaticOnBoardingViewVideoDescriptionsCircleImageTintColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor") && !map.isNull("idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor")) scheme.idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor = map.getDouble("idenfyCameraStaticOnBoardingViewVideoDescriptionsTextColor").toLong().toInt()
+    if (map.hasKey("idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor") && !map.isNull("idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor")) scheme.idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor = map.getDouble("idenfyCameraStaticOnBoardingViewVideoDescriptionsDescTextColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor") && !map.isNull("idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor")) scheme.idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor = map.getDouble("idenfyCameraStaticOnBoardingViewEnabledButtonTitleColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewDisabledButtonBackgroundColor") && !map.isNull("idenfyCameraStaticOnBoardingViewDisabledButtonBackgroundColor")) scheme.idenfyCameraStaticOnBoardingViewDisabledButtonBackgroundColor = map.getDouble("idenfyCameraStaticOnBoardingViewDisabledButtonBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyCameraStaticOnBoardingViewDisabledButtonTitleColor") && !map.isNull("idenfyCameraStaticOnBoardingViewDisabledButtonTitleColor")) scheme.idenfyCameraStaticOnBoardingViewDisabledButtonTitleColor = map.getDouble("idenfyCameraStaticOnBoardingViewDisabledButtonTitleColor").toLong().toInt()
@@ -468,9 +521,6 @@ internal object GetSdkDataFromConfig {
     if (map.hasKey("idenfyDocumentPhotoResultViewNextButtonTextColor") && !map.isNull("idenfyDocumentPhotoResultViewNextButtonTextColor")) scheme.idenfyDocumentPhotoResultViewNextButtonTextColor = map.getDouble("idenfyDocumentPhotoResultViewNextButtonTextColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentPhotoResultViewPhotoLoadingSpinnerColor") && !map.isNull("idenfyDocumentPhotoResultViewPhotoLoadingSpinnerColor")) scheme.idenfyDocumentPhotoResultViewPhotoLoadingSpinnerColor = map.getDouble("idenfyDocumentPhotoResultViewPhotoLoadingSpinnerColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentPhotoResultViewPhotoBorderColor") && !map.isNull("idenfyDocumentPhotoResultViewPhotoBorderColor")) scheme.idenfyDocumentPhotoResultViewPhotoBorderColor = map.getDouble("idenfyDocumentPhotoResultViewPhotoBorderColor").toLong().toInt()
-    if (map.hasKey("idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor") && !map.isNull("idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor")) scheme.idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor = map.getDouble("idenfyDocumentPhotoResultViewAutoCaptureFailureCardImageColor").toLong().toInt()
-    if (map.hasKey("idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor") && !map.isNull("idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor")) scheme.idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor = map.getDouble("idenfyDocumentPhotoResultViewAutoCaptureFailureCardTitleColor").toLong().toInt()
-    if (map.hasKey("idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor") && !map.isNull("idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor")) scheme.idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor = map.getDouble("idenfyDocumentPhotoResultViewAutoCaptureFailureCardBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentPhotoResultViewBlurGlareWarningCardImageColor") && !map.isNull("idenfyDocumentPhotoResultViewBlurGlareWarningCardImageColor")) scheme.idenfyDocumentPhotoResultViewBlurGlareWarningCardImageColor = map.getDouble("idenfyDocumentPhotoResultViewBlurGlareWarningCardImageColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentPhotoResultViewBlurGlareWarningCardTitleColor") && !map.isNull("idenfyDocumentPhotoResultViewBlurGlareWarningCardTitleColor")) scheme.idenfyDocumentPhotoResultViewBlurGlareWarningCardTitleColor = map.getDouble("idenfyDocumentPhotoResultViewBlurGlareWarningCardTitleColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentPhotoResultViewBlurGlareWarningCardBackgroundColor") && !map.isNull("idenfyDocumentPhotoResultViewBlurGlareWarningCardBackgroundColor")) scheme.idenfyDocumentPhotoResultViewBlurGlareWarningCardBackgroundColor = map.getDouble("idenfyDocumentPhotoResultViewBlurGlareWarningCardBackgroundColor").toLong().toInt()
@@ -585,8 +635,12 @@ internal object GetSdkDataFromConfig {
     if (map.hasKey("idenfyDocumentCameraPreviewSessionTakePhotoButtonUnFocusedBackgroundColor") && !map.isNull("idenfyDocumentCameraPreviewSessionTakePhotoButtonUnFocusedBackgroundColor")) scheme.idenfyDocumentCameraPreviewSessionTakePhotoButtonUnFocusedBackgroundColor = map.getDouble("idenfyDocumentCameraPreviewSessionTakePhotoButtonUnFocusedBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor") && !map.isNull("idenfyDocumentCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor")) scheme.idenfyDocumentCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor = map.getDouble("idenfyDocumentCameraPreviewSessionTakePhotoButtonFocusedBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor") && !map.isNull("idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor")) scheme.idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor = map.getDouble("idenfyDocumentCameraPreviewSessionAcceptedDocumentsSelectedCountryHighlightColor").toLong().toInt()
+    if (map.hasKey("idenfyDocumentCameraPreviewSessionScanBandColor") && !map.isNull("idenfyDocumentCameraPreviewSessionScanBandColor")) scheme.idenfyDocumentCameraPreviewSessionScanBandColor = map.getDouble("idenfyDocumentCameraPreviewSessionScanBandColor").toLong().toInt()
+    if (map.hasKey("idenfyDocumentCameraPreviewSessionRectangleDetectedColor") && !map.isNull("idenfyDocumentCameraPreviewSessionRectangleDetectedColor")) scheme.idenfyDocumentCameraPreviewSessionRectangleDetectedColor = map.getDouble("idenfyDocumentCameraPreviewSessionRectangleDetectedColor").toLong().toInt()
+    if (map.hasKey("idenfyDocumentCameraPreviewSessionRectangleWarningColor") && !map.isNull("idenfyDocumentCameraPreviewSessionRectangleWarningColor")) scheme.idenfyDocumentCameraPreviewSessionRectangleWarningColor = map.getDouble("idenfyDocumentCameraPreviewSessionRectangleWarningColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentCameraPreviewTitleTextColor") && !map.isNull("idenfyDocumentCameraPreviewTitleTextColor")) scheme.idenfyDocumentCameraPreviewTitleTextColor = map.getDouble("idenfyDocumentCameraPreviewTitleTextColor").toLong().toInt()
     if (map.hasKey("idenfyDocumentCameraPreviewDescriptionTextColor") && !map.isNull("idenfyDocumentCameraPreviewDescriptionTextColor")) scheme.idenfyDocumentCameraPreviewDescriptionTextColor = map.getDouble("idenfyDocumentCameraPreviewDescriptionTextColor").toLong().toInt()
+    if (map.hasKey("idenfyDocumentCameraPreviewSessionFeedbackTextColor") && !map.isNull("idenfyDocumentCameraPreviewSessionFeedbackTextColor")) scheme.idenfyDocumentCameraPreviewSessionFeedbackTextColor = map.getDouble("idenfyDocumentCameraPreviewSessionFeedbackTextColor").toLong().toInt()
     if (map.hasKey("idenfyPrivacyPolicyViewBackgroundColor") && !map.isNull("idenfyPrivacyPolicyViewBackgroundColor")) scheme.idenfyPrivacyPolicyViewBackgroundColor = map.getDouble("idenfyPrivacyPolicyViewBackgroundColor").toLong().toInt()
     if (map.hasKey("idenfyPrivacyPolicyCommonInformationTitleTextColor") && !map.isNull("idenfyPrivacyPolicyCommonInformationTitleTextColor")) scheme.idenfyPrivacyPolicyCommonInformationTitleTextColor = map.getDouble("idenfyPrivacyPolicyCommonInformationTitleTextColor").toLong().toInt()
     if (map.hasKey("idenfyPrivacyPolicyCommonInformationDescriptionTextColor") && !map.isNull("idenfyPrivacyPolicyCommonInformationDescriptionTextColor")) scheme.idenfyPrivacyPolicyCommonInformationDescriptionTextColor = map.getDouble("idenfyPrivacyPolicyCommonInformationDescriptionTextColor").toLong().toInt()

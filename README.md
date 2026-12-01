@@ -9,6 +9,7 @@
     - [2.2 Adding SDK dependency through npm](#22-adding-sdk-dependency-through-npm)
     - [2.3 Configure Android project](#23-configure-android-project)
     - [2.4 Configure IOS project](#24-configure-ios-project)
+    - [2.5 Testing 3D liveness on IOS](#25-testing-3d-liveness-on-ios)
 
 * [Usage](#usage)
   - [Identity verification usage](#identity-verification-flow-usage)
@@ -37,7 +38,7 @@ Minimum required versions by the platform:
 
 **IOS - 15.1**
 
-**iOS SDK is built using xCode 26.6**
+**iOS SDK is built using xCode 27.1**
 
 **Android - API 24**
 
@@ -100,7 +101,15 @@ android.enableR8.fullMode=false
 <string>Required for document and facial capture</string>
 ```
 
-Add the following lines to the Podfile of your project:
+> **Note:** Since version 2.8.2, the plugin uses the dynamic iDenfy iOS SDK (`iDenfySDK/iDenfyLiveness`). The `-Static` variant (`iDenfySDK-Static`) no longer exists. Dynamic linkage (`use_frameworks! :linkage => :dynamic`) is now the default setup. If you need static linkage, see [Using static linkage](#using-static-linkage).
+
+Set dynamic linkage in your app target:
+
+```ruby
+use_frameworks! :linkage => :dynamic
+```
+
+Add the following `post_install` block inside your app target:
 
 ```ruby
 post_install do |installer|
@@ -130,7 +139,7 @@ post_install do |installer|
 
 The Podfile **should look like** the one in the /example/ios/Podfile
 
-The main idea is to have **use_native_modules!**, **static linkage** and flipper **disabled** in the target Pod settings.
+The main idea is to have **use_native_modules!**, **dynamic linkage** and flipper **disabled** in the target Pod settings.
 
 Take a look at a fresh projects' Podfile:
 
@@ -150,7 +159,7 @@ if linkage != nil
 end
 
 target 'IdenfyReactNativeExample' do
-  use_frameworks! :linkage => :static
+  use_frameworks! :linkage => :dynamic
   config = use_native_modules!
 
   use_react_native!(
@@ -195,6 +204,27 @@ target 'IdenfyReactNativeExample' do
 end
 ```
 
+##### Using static linkage
+
+If your project requires static linkage, keep `use_frameworks! :linkage => :static` in your app target and add the following `pre_install` block **before** the app target. The iDenfy SDK is a dynamic framework, so `lottie-ios` must be built as a dynamic framework as well:
+
+```ruby
+pre_install do |installer|
+  installer.pod_targets.each do |pod|
+    if pod.name == 'lottie-ios'
+      def pod.build_type
+        Pod::BuildType.new(:linkage => :dynamic, :packaging => :framework)
+      end
+    end
+  end
+end
+
+target 'YourApp' do
+  use_frameworks! :linkage => :static
+  # ...
+end
+```
+
 Install the pods (run **pod update** as well):
 
 ```bash
@@ -203,6 +233,12 @@ pod install
 pod update
 cd ..
 ```
+
+#### 2.5 Testing 3D liveness on IOS
+
+Debugging the IOS 3D liveness is not possible. If the application is launched with the Xcode debugger attached, the 3D liveness session will crash, see [Debugging 3D Liveness](https://documentation.idenfy.com/sdks/ios/additional-features#debugging-3d-liveness).
+
+To test the 3D liveness on IOS, launch the application without the debugger — for example, with `npx react-native run-ios` instead of running it from Xcode, or by opening the installed application directly on the device.
 
 ## Usage
 
@@ -695,6 +731,73 @@ const idenfySettings = new IdenfyBuilder()
 ```
 
 All `IdenfyColorScheme` properties are optional — only set the ones you want to override.
+
+### Applying a custom logo from TypeScript
+
+Replace the iDenfy logo with your own by passing an `IdenfyLogo` to `IdenfyUIBuilder` via `.withLogo()`.
+
+The logo is a **native image** of your app, so it must be added to both the Android and the iOS project under the same name. Images bundled by Metro (`require('./logo.png')`) are **not** found.
+
+**1. Android** — add the image to the drawable resources of your app:
+
+```
+android/app/src/main/res/drawable/your_logo.png
+```
+
+A vector drawable (`your_logo.xml`) works as well. Resource names may only contain lowercase letters, digits and underscores.
+
+**2. iOS** — open the `.xcworkspace` of your app in Xcode and add an image set named `your_logo` to the asset catalog:
+
+```
+ios/YourApp/Images.xcassets/your_logo.imageset/
+```
+
+An image file added to the app target (included in "Copy Bundle Resources") also works.
+
+**3. TypeScript** — reference the image by its name, without a file extension:
+
+```typescript jsx
+import {
+  IdenfyLogo,
+  IdenfyLogoPlacement,
+  IdenfyUIBuilder,
+} from '@idenfy/react-native-sdk';
+
+const idenfyUISettings = new IdenfyUIBuilder()
+  .withLogo(new IdenfyLogo('your_logo'))
+  .withLogo(
+    new IdenfyLogo('your_splash_logo', {
+      tint: 0xff000000,
+      alpha: 0.8,
+      width: 120,
+      height: 40,
+    }),
+    IdenfyLogoPlacement.splash
+  )
+  .build();
+```
+
+Without a placement, the logo is used everywhere the SDK shows one. A specific placement overrides the logo set for `IdenfyLogoPlacement.all`.
+
+| Placement | Where the logo is shown |
+| --- | --- |
+| `all` | Every placement that has no specific logo set. This is the default. |
+| `toolbar` | The toolbar of every screen that shows a logo. |
+| `liveness` | The branding image of the 3D liveness screens. |
+| `splash` | The large icon in the centre of the splash screen. |
+
+`IdenfyLogo` options:
+
+| Parameter | Description |
+| --- | --- |
+| `imageName` | Name of the native image. Required. |
+| `tint` | ARGB color applied on top of the logo. |
+| `alpha` | Opacity from 0 to 1. |
+| `width`, `height` | Size for toolbar and splash, in dp on Android and points on iOS. When not set, the default size is kept. |
+
+Colors from `IdenfyColorScheme` are never applied to a custom logo — only its own `tint` is used. On the Android 3D liveness screens, `tint` and `alpha` are not supported. If the image is not found, the logo is skipped and the default one is shown.
+
+The same `withLogo` method is available in `IdenfyFaceAuthUIBuilder` and `IdenfyBankCardVerificationUIBuilder`.
 
 ### Other customization
 

@@ -156,15 +156,17 @@ class IdenfyReactNative: NSObject {
             let authToken = GetSdkConfig.getAuthToken(config: config)
             let immediateRedirect = GetSdkConfig.getImmediateRedirectFromConfig(config: config)
 
+            let idenfyBankCardVerificationUISettings = IdenfyBankCardVerificationUISettings()
             if let bcvUISettings = config["idenfyBankCardVerificationUISettings"] as? NSDictionary {
                 if let colorSchemeMap = bcvUISettings["idenfyColorScheme"] as? [String: Any] {
                     GetSdkConfig.decodeColorScheme(colorSchemeMap)
                 }
+                idenfyBankCardVerificationUISettings.idenfyLogoSettings = GetSdkConfig.decodeLogoSettings(bcvUISettings["idenfyLogoSettings"] as? [String: Any])
             }
 
             SdkVersionManager.platformWrapper = "reactnative"
             let idenfyController = IdenfyController.shared
-            let bankCardVerificationInitialization = BankCardVerificationInitialization(bankCardVerificationToken: authToken, withImmediateRedirect: immediateRedirect)
+            let bankCardVerificationInitialization = BankCardVerificationInitialization(bankCardVerificationToken: authToken, withImmediateRedirect: immediateRedirect, idenfyBankCardVerificationUISettings: idenfyBankCardVerificationUISettings)
             idenfyController.initializeBankCardVerification(bankCardVerificationInitialization: bankCardVerificationInitialization)
 
             let idenfyVC = idenfyController.instantiateNavigationController()

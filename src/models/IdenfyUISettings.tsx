@@ -5,6 +5,7 @@ import { IdenfyIdentificationResultsUISettingsV2 } from './IdenfyIdentificationR
 import { ImmediateRedirectEnum } from './ImmediateRedirectEnum';
 import { DocumentCameraFrameVisibility } from './DocumentCameraFrameVisibility';
 import { IdenfyColorScheme } from './IdenfyColorScheme';
+import { type IdenfyLogos, idenfyLogosToJson } from './IdenfyLogo';
 
 export class IdenfyUISettings {
   isAdditionalSupportEnabled?: boolean;
@@ -19,6 +20,7 @@ export class IdenfyUISettings {
   withCountryAndDocumentSelectionJoined?: boolean;
   useBottomSheetDialogs?: boolean;
   idenfyColorScheme?: IdenfyColorScheme;
+  idenfyLogos?: IdenfyLogos;
 
   constructor(
     isAdditionalSupportEnabled?: boolean,
@@ -32,7 +34,8 @@ export class IdenfyUISettings {
     documentCameraFrameVisibility?: DocumentCameraFrameVisibility,
     withCountryAndDocumentSelectionJoined?: boolean,
     useBottomSheetDialogs?: boolean,
-    idenfyColorScheme?: IdenfyColorScheme
+    idenfyColorScheme?: IdenfyColorScheme,
+    idenfyLogos?: IdenfyLogos
   ) {
     this.isAdditionalSupportEnabled = isAdditionalSupportEnabled;
     this.idenfyOnBoardingViewType = idenfyOnBoardingViewType;
@@ -48,6 +51,7 @@ export class IdenfyUISettings {
       withCountryAndDocumentSelectionJoined;
     this.useBottomSheetDialogs = useBottomSheetDialogs;
     this.idenfyColorScheme = idenfyColorScheme;
+    this.idenfyLogos = idenfyLogos;
   }
 
   toJson(): Record<string, any> {
@@ -67,6 +71,7 @@ export class IdenfyUISettings {
         this.withCountryAndDocumentSelectionJoined,
       useBottomSheetDialogs: this.useBottomSheetDialogs,
       idenfyColorScheme: this.idenfyColorScheme?.toJson(),
+      idenfyLogoSettings: idenfyLogosToJson(this.idenfyLogos),
     };
   }
 }

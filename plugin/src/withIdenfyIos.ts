@@ -1,11 +1,18 @@
-import { ConfigPlugin, withInfoPlist, withDangerousMod } from '@expo/config-plugins';
+import {
+  ConfigPlugin,
+  withInfoPlist,
+  withDangerousMod,
+} from '@expo/config-plugins';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { IdenfyPluginProps } from './index';
 
 const IDENFY_MARKER = '# @idenfy/react-native-sdk config plugin';
 
-const withIdenfyCameraPermission: ConfigPlugin<IdenfyPluginProps> = (config, props) => {
+const withIdenfyCameraPermission: ConfigPlugin<IdenfyPluginProps> = (
+  config,
+  props
+) => {
   return withInfoPlist(config, (config) => {
     config.modResults.NSCameraUsageDescription =
       props.cameraPermission ??
@@ -35,16 +42,14 @@ const withIdenfyPodfile: ConfigPlugin = (config) => {
         podfile = `${specsSource} ${IDENFY_MARKER}\n${podfile}`;
       }
 
-      // 2. Ensure a single use_frameworks! :linkage => :static
+      // 2. Ensure a single use_frameworks! :linkage => :dynamic
       // Remove all existing use_frameworks! lines (including Expo's conditional ones)
-      podfile = podfile.replace(
-        /^.*use_frameworks!.*\n/gm,
-        ''
-      );
-      // Insert the unconditional static linkage after the target line
+      podfile = podfile.replace(/^.*use_frameworks!.*\n/gm, '');
+      // Insert the unconditional dynamic linkage after the target line
+      // (the iDenfy iOS SDK is a dynamic framework)
       podfile = podfile.replace(
         /(target\s+['"].*?['"]\s+do\s*\n)/,
-        `$1  use_frameworks! :linkage => :static ${IDENFY_MARKER}\n`
+        `$1  use_frameworks! :linkage => :dynamic ${IDENFY_MARKER}\n`
       );
 
       // 3. Ensure platform :ios is at least 15.1
@@ -96,7 +101,10 @@ const withIdenfyPodfile: ConfigPlugin = (config) => {
   ]);
 };
 
-export const withIdenfyIos: ConfigPlugin<IdenfyPluginProps> = (config, props) => {
+export const withIdenfyIos: ConfigPlugin<IdenfyPluginProps> = (
+  config,
+  props
+) => {
   config = withIdenfyCameraPermission(config, props);
   config = withIdenfyPodfile(config);
   return config;
